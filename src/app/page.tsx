@@ -1,65 +1,170 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { dashboardMetrics, projects, formatINR, formatPercent } from "@/data/dummy-data";
+
+export default function Dashboard() {
+  const metrics = [
+    { label: "Total Revenue", value: formatINR(dashboardMetrics.total_revenue), icon: "💰" },
+    { label: "Net Profit", value: formatINR(dashboardMetrics.net_profit), subtext: `${formatPercent(dashboardMetrics.profit_margin)} margin`, icon: "📈" },
+    { label: "Active Projects", value: dashboardMetrics.active_projects.toString(), icon: "🏗️" },
+    { label: "Cash Position", value: formatINR(dashboardMetrics.cash_position), icon: "🏦" },
+  ];
+
+  const alerts = [
+    { type: "warning", message: "₹53L overdue receivables (90+ days)", action: "View Aging" },
+    { type: "danger", message: "TDS not deducted for Singh Contractors", action: "Fix Now" },
+    { type: "info", message: "Bank reconciliation pending for Dec", action: "Reconcile" },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="text-[#94a3b8]">ABC Construction Pvt Ltd • FY 2024-25 • As of December 2024</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {metrics.map((metric) => (
+          <div key={metric.label} className="card card-hover">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-[#94a3b8] text-sm mb-1">{metric.label}</p>
+                <p className="text-2xl font-bold text-[#f59e0b]">{metric.value}</p>
+                {metric.subtext && (
+                  <p className="text-xs text-[#94a3b8] mt-1">{metric.subtext}</p>
+                )}
+              </div>
+              <span className="text-2xl">{metric.icon}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* AI Anomaly Detection Panel */}
+      <div className="card mb-8 border-purple-500/30">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="text-xl">🤖</span>
+          <h2 className="text-lg font-semibold">AI Anomaly Detection</h2>
+          <span className="badge bg-purple-500/20 text-purple-400 text-xs">Live Monitoring</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-red-500/10 border border-red-500/30">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">🔴</span>
+              <div>
+                <p className="text-sm font-medium">Duplicate Payment Detected</p>
+                <p className="text-xs text-[#94a3b8]">Sharma Electricals: ₹1.25L paid twice (Dec 15 & Dec 18)</p>
+              </div>
+            </div>
+            <span className="badge badge-danger">92% confidence</span>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">🟡</span>
+              <div>
+                <p className="text-sm font-medium">Unusual Expense Spike</p>
+                <p className="text-xs text-[#94a3b8]">Office Supplies: ₹48,000 (6x normal monthly average)</p>
+              </div>
+            </div>
+            <span className="badge badge-warning">78% confidence</span>
+          </div>
+          <div className="flex items-center justify-between p-3 rounded-lg bg-blue-500/10 border border-blue-500/30">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">🔵</span>
+              <div>
+                <p className="text-sm font-medium">Weekend RTGS Transaction</p>
+                <p className="text-xs text-[#94a3b8]">₹3.5L transfer on Sunday - verify authorization</p>
+              </div>
+            </div>
+            <span className="badge bg-blue-500/20 text-blue-400">45% confidence</span>
+          </div>
         </div>
-      </main>
+        <p className="text-xs text-[#94a3b8] mt-4 flex items-center gap-2">
+          <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          AI continuously learning from your transaction patterns
+        </p>
+      </div>
+
+      <div className="card mb-8">
+        <h2 className="text-lg font-semibold mb-4">⚠️ Action Required</h2>
+        <div className="space-y-3">
+          {alerts.map((alert, i) => (
+            <div
+              key={i}
+              className={`flex items-center justify-between p-3 rounded-lg ${
+                alert.type === "danger"
+                  ? "bg-red-500/10 border border-red-500/30"
+                  : alert.type === "warning"
+                  ? "bg-amber-500/10 border border-amber-500/30"
+                  : "bg-blue-500/10 border border-blue-500/30"
+              }`}
+            >
+              <span className="text-sm">{alert.message}</span>
+              <button className="text-xs font-medium text-[#f59e0b] hover:underline">
+                {alert.action}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold">📊 Active Projects</h2>
+          <span className="text-sm text-[#94a3b8]">{projects.length} projects</span>
+        </div>
+        <div className="table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Client</th>
+                <th>Contract Value</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map((project) => (
+                <tr key={project.id}>
+                  <td>
+                    <div>
+                      <p className="font-medium">{project.name}</p>
+                      <p className="text-xs text-[#94a3b8]">{project.id}</p>
+                    </div>
+                  </td>
+                  <td>{project.client}</td>
+                  <td>{formatINR(project.contract_value)}</td>
+                  <td>
+                    <div className="w-32">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span>{project.completion_percent}%</span>
+                      </div>
+                      <div className="progress-bar">
+                        <div
+                          className="progress-fill"
+                          style={{ width: `${project.completion_percent}%` }}
+                        />
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      className={`badge ${
+                        project.status === "Completed"
+                          ? "badge-success"
+                          : "badge-warning"
+                      }`}
+                    >
+                      {project.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
