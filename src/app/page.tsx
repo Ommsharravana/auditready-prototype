@@ -1,8 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { dashboardMetrics, projects, formatINR, formatPercent } from "@/data/dummy-data";
 
 export default function Dashboard() {
+  const router = useRouter();
+
   const metrics = [
     { label: "Total Revenue", value: formatINR(dashboardMetrics.total_revenue), icon: "💰" },
     { label: "Net Profit", value: formatINR(dashboardMetrics.net_profit), subtext: `${formatPercent(dashboardMetrics.profit_margin)} margin`, icon: "📈" },
@@ -11,9 +14,9 @@ export default function Dashboard() {
   ];
 
   const alerts = [
-    { type: "warning", message: "₹53L overdue receivables (90+ days)", action: "View Aging" },
-    { type: "danger", message: "TDS not deducted for Singh Contractors", action: "Fix Now" },
-    { type: "info", message: "Bank reconciliation pending for Dec", action: "Reconcile" },
+    { type: "warning", message: "₹53L overdue receivables (90+ days)", action: "View Aging", href: "/aging" },
+    { type: "danger", message: "TDS not deducted for Singh Contractors", action: "Fix Now", href: "/tds" },
+    { type: "info", message: "Bank reconciliation pending for Dec", action: "Reconcile", href: "/bank-reco" },
   ];
 
   return (
@@ -100,7 +103,10 @@ export default function Dashboard() {
               }`}
             >
               <span className="text-sm">{alert.message}</span>
-              <button className="text-xs font-medium text-[#f59e0b] hover:underline">
+              <button
+                onClick={() => router.push(alert.href)}
+                className="text-xs font-medium text-[#f59e0b] hover:underline cursor-pointer"
+              >
                 {alert.action}
               </button>
             </div>
